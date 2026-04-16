@@ -1,0 +1,51 @@
+- name: Install and Configure Services
+  hosts: all 
+  become: yes
+  vars_files:
+    - config.yml
+
+  tasks:
+    - name: install nginx on debian
+      apt:
+        name: "{{web_service}}"
+        state: present
+      when: ansible_os_family == "Debian"
+
+    - name: install nginx on centos
+      dnf:
+        name: "{{web_service}}"
+        state: present 
+      when: ansible_os_family == "RedHat"
+
+    - name: Start and enable nginx
+      service:
+        name: "{{web_service}}"
+        state: started
+        enabled: yes
+
+    - name: Install Netdata on debian
+      apt: 
+        name: netdata
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Install Netdata on RedHat
+      dnf:
+        name: netdata
+        state: present
+        update_cache: yes
+      when: ansible_os_family == " RedHat"
+
+    - name: Start and enable netdata
+      service:
+        name: netdata
+        state: started
+        enabled: yes
+      ignore_errors: yes
+
+    - name: Change MOTD 
+      copy:
+        content: "{{motd_message}}"
+        dest: /etc/motd 
+    
